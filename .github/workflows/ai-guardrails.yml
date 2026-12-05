@@ -92,7 +92,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
-          pip install --quiet pytest
+          pip install --quiet pytest==9.2.0
           pytest -q tests
 
   # High-risk step: anything that touches AWS. It only runs after merge to main,
