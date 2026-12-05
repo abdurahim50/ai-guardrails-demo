@@ -1,7 +1,9 @@
 # Changes to these paths always need approval from a named human.
-# Replace @abdurahim50 with your GitHub username or security team.
+# Two owners are listed so the author of a change is never the only person
+# who can approve it (GitHub does not let you approve your own pull request).
+# Replace these usernames with your own GitHub username or security team.
 
-/.github/workflows/            @abdurahim50
-/.github/CODEOWNERS            @abdurahim50
-/.claude/                      @abdurahim50
-/scripts/ai_guardrail_check.py @abdurahim50
+/.github/workflows/            @abdurahim50 @Yongho50
+/.github/CODEOWNERS            @abdurahim50 @Yongho50
+/.claude/                      @abdurahim50 @Yongho50
+/scripts/ai_guardrail_check.py @abdurahim50 @Yongho50
