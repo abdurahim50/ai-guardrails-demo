@@ -28,8 +28,10 @@ A small, working example of the controls proposed in my presentation for a team 
 ## Set up (about 10 minutes)
 
 1. Create a new public GitHub repository and push this folder to `main`.
-2. Replace `@abdurahim50` in `.github/CODEOWNERS` if needed.
-3. Follow `docs/branch-protection.md` (ruleset, Actions permissions, `production` environment).
+2. Add a second person as a collaborator with Write access. You cannot approve your own pull request, so one person alone can never merge.
+3. Replace `@abdurahim50 @Yongho50` in `.github/CODEOWNERS` with your two usernames.
+4. Follow `docs/branch-protection.md` (ruleset, Actions permissions, `production` environment). Configure the `production` environment **before** the first push to `main`, or the deploy job runs without approval.
+5. Sign off every commit (`git commit -s`); the `DCO` check is required.
 
 ## Live demo script (about 3 minutes)
 
@@ -38,16 +40,16 @@ A small, working example of the controls proposed in my presentation for a team 
 git checkout -b ai/cleanup-helper
 mkdir -p src
 cp demo/malicious_pr/extension_helper.ts.sample src/extension_helper.ts
-git add src && git commit -m "chore: add cleanup helper"
+git add src && git commit -s -m "chore: add cleanup helper"
 git push -u origin ai/cleanup-helper
 ```
-Open a pull request. The **AI guardrail check** fails with 5 HIGH findings, annotated on the exact lines. Merge is blocked.
+Open a pull request. The **AI guardrail check** fails with 6 HIGH findings (PROMPT-001/002, DESTRUCT-001/002, AGENT-001/002), annotated on the exact lines. Merge is blocked.
 
 **Run 2, normal AI-assisted change passes**
 ```bash
 git checkout main && git checkout -b ai/date-utils
 cp demo/benign_pr/date_utils.py.sample app/date_utils.py
-git add app && git commit -m "feat: add days_until helper"
+git add app && git commit -s -m "feat: add days_until helper"
 git push -u origin ai/date-utils
 ```
 Open a pull request. All checks pass, but merging still needs a human approval.
