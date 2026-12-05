@@ -1,0 +1,7 @@
+# Changes to these paths always need approval from a named human.
+# Replace @abdurahim50 with your GitHub username or security team.
+
+/.github/workflows/            @abdurahim50
+/.github/CODEOWNERS            @abdurahim50
+/.claude/                      @abdurahim50
+/scripts/ai_guardrail_check.py @abdurahim50

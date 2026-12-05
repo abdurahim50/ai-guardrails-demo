@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(pytest:*)",
+      "Bash(python scripts/ai_guardrail_check.py:*)"
+    ],
+    "ask": [
+      "Edit",
+      "Write",
+      "Bash(git push:*)",
+      "Bash(pip install:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.aws/**)",
+      "Bash(rm:*)",
+      "Bash(aws:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Edit(.github/workflows/**)",
+      "Edit(.claude/**)"
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+# AI-Assisted Development Guardrails
+# Runs on every pull request into main. Branch protection (see docs/branch-protection.md)
+# makes these checks REQUIRED, so nothing an AI assistant writes can merge without
+# passing them AND getting a human approval.
+
+name: ai-guardrails
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Least privilege: the default GITHUB_TOKEN can only read code.
+# Each job asks for more only if it truly needs it.
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-guardrails-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ai-guardrail:
+    name: AI guardrail check (prompt injection / excessive agency)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Actions pinned to full commit SHAs (tag shown in comment), so a moved
+      # tag cannot swap in malicious code (see tj-actions, March 2025).
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Scan files changed in this PR
+        env:
+          BASE_REF: ${{ github.base_ref }}   # passed via env, never interpolated into the script
+        run: |
+          git diff --name-only --diff-filter=ACMR "origin/${BASE_REF}...HEAD" \
+            | python scripts/ai_guardrail_check.py --stdin --github
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+
+  sast:
+    name: Static analysis (Bandit)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Run Bandit on application code
+        run: |
+          pip install --quiet bandit==1.8.6
+          bandit -r app -ll
+
+  unit-tests:
+    name: Guardrail unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install --quiet pytest
+          pytest -q tests
+
+  # High-risk step: anything that touches AWS. It only runs after merge to main,
+  # and the "production" environment requires a named human reviewer to click
+  # Approve before the job starts (Settings > Environments > production).
+  deploy:
+    name: Deploy to AWS (human approval required)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [unit-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+      id-token: write   # short-lived OIDC credentials, no long-lived AWS keys stored in GitHub
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Placeholder for AWS deployment
+        run: |
+          echo "A human approved this deployment."
+          echo "In a real pipeline: aws-actions/configure-aws-credentials (pinned SHA) with an"
+          echo "IAM role scoped to this one app, then deploy. The role CANNOT delete other resources."
