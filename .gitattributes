@@ -1,0 +1,3 @@
+# Store text files with LF line endings in the repository, whatever the
+# contributor's OS. Keeps diffs clean and the guardrail's line numbers stable.
+* text=auto eol=lf
